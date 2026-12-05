@@ -56,6 +56,8 @@ services:
       # The heap is a share of mem_limit; the serial collector suits small heaps and gives memory back
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=50 -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError"
       LOGGING_FILE_PATH: /data/log_data
+      # Spring MVC's async timeout (default 30 s) answers 503 to a long GraphQL call, such as the content migration's import batches
+      SPRING_MVC_ASYNC_REQUEST_TIMEOUT: ${API_REQUEST_TIMEOUT:-10m}
       API_WEB_URL: https://${WEB_HOST}
       # The MCP endpoint names itself https://API_HOST/api/mcp, the audience of fgv-spexipedia-mcp's tokens
       API_BASE_URL: https://${API_HOST:?API_HOST must be set in .env}
