@@ -8,6 +8,9 @@ server {
     server_tokens off;
     autoindex off;
     root /srv;
+    # Browsers send Spexipedia's cookies (the login's account cookie, Cloudflare Access' token on staging) with every
+    # image request. Together they pass nginx's default 8 KB per header line, which would answer 400.
+    large_client_header_buffers 4 64k;
 
     location = /healthz {
         access_log off;

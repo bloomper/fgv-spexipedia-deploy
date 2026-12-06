@@ -72,9 +72,11 @@ leaves those that exist as they are, so it can be run again. Change or add other
 
 ## Staging
 
-`compose.tunnel.yaml` adds `cloudflared`. In the tunnel's public hostnames, route `WEB_HOST` with path `/media/*` to
-`http://spexipedia-media:80` first, and `WEB_HOST` to `http://spexipedia-web:3000`. Cache `/media/*` at Cloudflare;
-the addresses never change for a file. Route `API_HOST` (no path) to `http://spexipedia-api:8080`, uncached.
+`compose.tunnel.yaml` adds `cloudflared`. In the tunnel's public hostnames, route `WEB_HOST` with path `^/media/` to
+`http://spexipedia-media:80` first, and `WEB_HOST` to `http://spexipedia-web:3000`. The path is a regular expression
+that may match anywhere in the path, so it must start with `^`: `/media/*` also matches the web's fonts under
+`/_next/static/media/`, which nginx then refuses. Cache `/media/*` at Cloudflare; the addresses never change for a
+file. Route `API_HOST` (no path) to `http://spexipedia-api:8080`, uncached.
 
 Restrict who can reach staging with Cloudflare Access, as `spexregister-deploy`'s README describes (*Cloudflare
 Access*): an application for `WEB_HOST`, with an *Allow* policy for the testers. Leave `API_HOST` unprotected, as the
