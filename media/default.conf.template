@@ -1,6 +1,7 @@
 # spexipedia-media: serves the variants of Spexipedia's own images, which are public, under /media/ on Spexipedia's
-# hostname: /media/images/<imageId>/<thumbnail|page|full>.<webp|jpg>. The API writes them to the shared folder
-# (mounted read-only here at /srv/media). Originals, which may carry metadata, and the trash are never served.
+# hostname: /media/images/<imageId>/<thumbnail|page|full>.<webp|jpg>, and of an SVG image the image itself,
+# /media/images/<imageId>/image.svg. The API writes them to the shared folder (mounted read-only here at /srv/media).
+# Originals, which may carry metadata, and the trash are never served.
 # Addresses never change for a file (an image is replaced by a new id), so they are cached for MEDIA_CACHE_DAYS.
 
 server {
@@ -26,6 +27,24 @@ server {
         add_header Access-Control-Allow-Origin "*" always;
         add_header X-Content-Type-Options nosniff always;
         add_header Content-Security-Policy "default-src 'none'; sandbox" always;
+        try_files $uri =404;
+    }
+
+    # An SVG image as it is, which the API checked for script and external references: opened on its own it keeps its
+    # inline styles but runs no script and loads nothing
+    location ~ "^/media/images/[0-9a-f-]{36}/image\.svg$" {
+        limit_except GET HEAD {
+            deny all;
+        }
+        types {
+            image/svg+xml svg;
+        }
+        default_type image/svg+xml;
+        expires ${MEDIA_CACHE_DAYS}d;
+        add_header Cache-Control "public, max-age=31536000, immutable" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; sandbox" always;
         try_files $uri =404;
     }
 
