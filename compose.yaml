@@ -96,7 +96,12 @@ services:
         condition: service_healthy
     volumes:
       - ./data/api/log_data:/data/log_data
-      - ./data/media:/data/media
+      - type: bind
+        source: ${MEDIA_DIR:-./data/media}
+        target: /data/media
+        # A missing folder (a disk that isn't mounted) is an error instead of an empty folder on the host
+        bind:
+          create_host_path: false
       - ./data/uploads:/data/uploads
       - ./data/imports:/data/imports
     networks:
@@ -181,7 +186,13 @@ services:
       start_period: 10s
     volumes:
       - ./media/default.conf.template:/etc/nginx/templates/default.conf.template:ro
-      - ./data/media:/srv/media:ro
+      - type: bind
+        source: ${MEDIA_DIR:-./data/media}
+        target: /srv/media
+        read_only: true
+        # A missing folder (a disk that isn't mounted) is an error instead of an empty folder on the host
+        bind:
+          create_host_path: false
     # default: the staging tunnel's cloudflared is on it; fgv: production's reverse proxy
     networks:
       - default

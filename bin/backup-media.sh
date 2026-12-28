@@ -8,5 +8,9 @@ cd "$(dirname "$0")/.."
 : "${RESTIC_REPOSITORY:?set RESTIC_REPOSITORY}"
 : "${RESTIC_PASSWORD_FILE:?set RESTIC_PASSWORD_FILE}"
 
-restic backup --tag spexipedia --exclude '*.webp' --exclude '*.jpg' data/media/images data/media/trash
+# The media folder: from the environment or .env, as in compose.yaml
+MEDIA_DIR=${MEDIA_DIR:-$(sed -n 's/^MEDIA_DIR=//p' .env 2>/dev/null | tail -n 1 || true)}
+MEDIA_DIR=${MEDIA_DIR:-./data/media}
+
+restic backup --tag spexipedia --exclude '*.webp' --exclude '*.jpg' "$MEDIA_DIR/images" "$MEDIA_DIR/trash"
 restic forget --tag spexipedia --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune

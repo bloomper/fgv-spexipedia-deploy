@@ -49,6 +49,7 @@ layouts). You can run it again safely.
 | `*_WEB_URL` | The other applications' addresses, for the application switcher and links |
 | `SPEXGRAM_MEDIA_ORIGIN` | `https://` and Spexgram's `MEDIA_HOST`: the pages' Content Security Policy allows its photos and videos; without it, Spexgram's videos do not play |
 | `SPEXFLIX_MEDIA_ORIGIN`, `SPEXIFY_MEDIA_ORIGIN`, `ARCHIVE_MEDIA_ORIGIN` | `https://` and Spexflix's `MEDIA_HOST`, Spexify's `API_HOST` and Spexarkivet's `API_HOST`: the Content Security Policy allows the videos, audio and previews that sections of spex pages show (spec 4.2.1). Spexflix's `spexflix-media` must also allow this web's origin (its `SPEXIPEDIA_WEB_URL`) |
+| `MEDIA_DIR`                       | The host's folder for the images (default `./data/media`); see *Media on another disk* |
 | `API_IMPORT_SAMPLE_DATA` | `true` replaces everything with sample data at every start (refused in `production`) |
 | `UMAMI_WEBSITE_ID` | The website's id in Umami (see `fgv-infra-deploy`, *Umami*); empty sends nothing |
 
@@ -83,6 +84,31 @@ Access*): an application for `WEB_HOST`, with an *Allow* policy for the testers.
 other applications do: other applications and MCP clients (`/api/mcp`, `/.well-known/oauth-protected-resource/*`)
 can't complete an Access login, and the API already requires a Keycloak token for everything but public queries.
 Production has no Access.
+
+### Media on another disk
+
+`MEDIA_DIR` in `.env` moves the images to another disk or a network share, e.g. `MEDIA_DIR=/mnt/media/fgv/spexipedia`.
+Without it they lie in `data/media/`. The database, uploads in progress, imports and logs stay on the local disk;
+databases don't belong on a network share.
+
+```shell
+sudo mkdir -p /mnt/media/fgv/spexipedia
+sudo chown -R 1000:1000 /mnt/media/fgv/spexipedia
+```
+
+The containers write as UID 1000. An NFS server may refuse `chown` from root; set the owner on the server then.
+
+Use a folder below the mount point, not the mount point itself. Docker doesn't create a missing `MEDIA_DIR`, so the
+containers fail to start when the disk isn't mounted instead of writing to the local disk. Docker doesn't try again by
+itself, so let it wait for the mount when the host starts, with `sudo systemctl edit docker`:
+
+```ini
+[Unit]
+RequiresMountsFor=/mnt/media
+```
+
+To move an existing deployment: `docker compose down`, copy with `sudo rsync -aH data/media/ <MEDIA_DIR>/`, set
+`MEDIA_DIR`, and `docker compose up -d`. Delete the old folder when everything works.
 
 ## Memory
 
