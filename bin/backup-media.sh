@@ -12,5 +12,5 @@ cd "$(dirname "$0")/.."
 MEDIA_DIR=${MEDIA_DIR:-$(sed -n 's/^MEDIA_DIR=//p' .env 2>/dev/null | tail -n 1 || true)}
 MEDIA_DIR=${MEDIA_DIR:-./data/media}
 
-restic backup --tag spexipedia --exclude '*.webp' --exclude '*.jpg' "$MEDIA_DIR/images" "$MEDIA_DIR/trash"
-restic forget --tag spexipedia --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune
+restic backup --retry-lock 30m --tag spexipedia --exclude '*.webp' --exclude '*.jpg' "$MEDIA_DIR/images" "$MEDIA_DIR/trash"
+restic forget --retry-lock 30m --tag spexipedia --keep-daily 14 --keep-weekly 8 --keep-monthly 12 --prune

@@ -131,9 +131,16 @@ everything to `spexipedia-api:8080`, uncached.
 
 ## Backups
 
-- `bin/backup-db.sh` dumps the database into `backups/` (kept `BACKUP_KEEP_DAYS`, 14).
+- `bin/backup-db.sh` backs up the database with restic, encrypted (kept `BACKUP_KEEP_DAYS`, 14).
 - `bin/backup-media.sh` copies the images' originals off the host with restic (`RESTIC_REPOSITORY`,
   `RESTIC_PASSWORD_FILE`). The variants are made again from the originals by the maintenance job *Bildstorlekar*.
+
+Schedule both nightly in cron as `fgv-infra-deploy`'s *Backups with restic* describes. To restore the latest dump:
+
+```shell
+restic dump --tag spexipedia-db --path /spexipedia-mysql.sql latest spexipedia-mysql.sql | docker compose exec -T spexipedia-mysql \
+  sh -c 'MYSQL_PWD=$(cat /run/secrets/MYSQL_ROOT_PASSWORD) mysql -uroot "$MYSQL_DATABASE"'
+```
 
 ## Moving `spexipedia.fgv.nu` from the MediaWiki
 
